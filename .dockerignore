@@ -1,0 +1,11 @@
+**
+!LICENSE
+!NOTICE.md
+!README.md
+!pyproject.toml
+!flowguard/
+!flowguard/*.py
+!benchmarks/
+!benchmarks/**
+**/__pycache__/
+**/*.key

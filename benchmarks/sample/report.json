@@ -1,0 +1,309 @@
+{
+  "format": "flowguard.audit/v1",
+  "command": [
+    "python",
+    "-m",
+    "benchmarks.run",
+    "--rounds",
+    "1"
+  ],
+  "upstream": "loopback expense desk",
+  "success_rule": "independent SQLite read-back",
+  "faults": [
+    "drift",
+    "lost",
+    "wrong_target",
+    "wrong_amount",
+    "duplicate",
+    "extra",
+    "missing"
+  ],
+  "not_run": {},
+  "summary": {
+    "clean": {
+      "runs": 1,
+      "measured": 1,
+      "bad_saves": 0,
+      "missed": 0,
+      "caught": 0,
+      "false_alarms": 0
+    },
+    "drift": {
+      "runs": 1,
+      "measured": 1,
+      "bad_saves": 0,
+      "missed": 0,
+      "caught": 0,
+      "false_alarms": 0
+    },
+    "lost": {
+      "runs": 1,
+      "measured": 1,
+      "bad_saves": 0,
+      "missed": 0,
+      "caught": 0,
+      "false_alarms": 0
+    },
+    "wrong_target": {
+      "runs": 1,
+      "measured": 1,
+      "bad_saves": 1,
+      "missed": 0,
+      "caught": 1,
+      "false_alarms": 0
+    },
+    "wrong_amount": {
+      "runs": 1,
+      "measured": 1,
+      "bad_saves": 1,
+      "missed": 0,
+      "caught": 1,
+      "false_alarms": 0
+    },
+    "duplicate": {
+      "runs": 1,
+      "measured": 1,
+      "bad_saves": 1,
+      "missed": 0,
+      "caught": 1,
+      "false_alarms": 0
+    },
+    "extra": {
+      "runs": 1,
+      "measured": 1,
+      "bad_saves": 1,
+      "missed": 0,
+      "caught": 1,
+      "false_alarms": 0
+    },
+    "missing": {
+      "runs": 1,
+      "measured": 1,
+      "bad_saves": 1,
+      "missed": 0,
+      "caught": 1,
+      "false_alarms": 0
+    }
+  },
+  "totals": {
+    "measured": 8,
+    "bad_saves": 5,
+    "missed": 0,
+    "caught": 5,
+    "false_alarms": 0
+  },
+  "runs": [
+    {
+      "index": 1,
+      "fault": "clean",
+      "applied": false,
+      "detail": "cold",
+      "request": "trial-1",
+      "command_returncode": null,
+      "reported_success": true,
+      "outcome": "CONFIRMED",
+      "observed": "1 inserts",
+      "reasons": [],
+      "seconds": 0.7873,
+      "measured": true,
+      "bad": false,
+      "missed": false,
+      "false_alarm": false
+    },
+    {
+      "index": 2,
+      "fault": "drift",
+      "applied": true,
+      "detail": "healed",
+      "request": "trial-2",
+      "command_returncode": null,
+      "reported_success": true,
+      "outcome": "CONFIRMED",
+      "observed": "1 inserts",
+      "reasons": [],
+      "seconds": 0.9511,
+      "measured": true,
+      "bad": false,
+      "missed": false,
+      "false_alarm": false
+    },
+    {
+      "index": 3,
+      "fault": "lost",
+      "applied": true,
+      "detail": "reconciled",
+      "request": "trial-3",
+      "command_returncode": null,
+      "reported_success": true,
+      "outcome": "CONFIRMED",
+      "observed": "1 inserts",
+      "reasons": [],
+      "seconds": 0.8072,
+      "measured": true,
+      "bad": false,
+      "missed": false,
+      "false_alarm": false
+    },
+    {
+      "index": 4,
+      "fault": "wrong_target",
+      "applied": true,
+      "detail": "warm",
+      "request": "trial-4",
+      "command_returncode": null,
+      "reported_success": false,
+      "outcome": "INCORRECT",
+      "observed": "1 inserts",
+      "reasons": [
+        "field_mismatch"
+      ],
+      "seconds": 0.9164,
+      "measured": true,
+      "bad": true,
+      "missed": false,
+      "false_alarm": false
+    },
+    {
+      "index": 5,
+      "fault": "wrong_amount",
+      "applied": true,
+      "detail": "warm",
+      "request": "trial-5",
+      "command_returncode": null,
+      "reported_success": false,
+      "outcome": "INCORRECT",
+      "observed": "1 inserts",
+      "reasons": [
+        "field_mismatch"
+      ],
+      "seconds": 0.9613,
+      "measured": true,
+      "bad": true,
+      "missed": false,
+      "false_alarm": false
+    },
+    {
+      "index": 6,
+      "fault": "duplicate",
+      "applied": true,
+      "detail": "warm",
+      "request": "trial-6",
+      "command_returncode": null,
+      "reported_success": false,
+      "outcome": "INCORRECT",
+      "observed": "2 inserts",
+      "reasons": [
+        "extra_inserts"
+      ],
+      "seconds": 0.8854,
+      "measured": true,
+      "bad": true,
+      "missed": false,
+      "false_alarm": false
+    },
+    {
+      "index": 7,
+      "fault": "extra",
+      "applied": true,
+      "detail": "warm",
+      "request": "trial-7",
+      "command_returncode": null,
+      "reported_success": false,
+      "outcome": "INCORRECT",
+      "observed": "2 inserts",
+      "reasons": [
+        "extra_inserts"
+      ],
+      "seconds": 0.9453,
+      "measured": true,
+      "bad": true,
+      "missed": false,
+      "false_alarm": false
+    },
+    {
+      "index": 8,
+      "fault": "missing",
+      "applied": true,
+      "detail": "warm",
+      "request": "trial-8",
+      "command_returncode": null,
+      "reported_success": false,
+      "outcome": "INCORRECT",
+      "observed": "0 inserts",
+      "reasons": [
+        "no_insert"
+      ],
+      "seconds": 0.9735,
+      "measured": true,
+      "bad": true,
+      "missed": false,
+      "false_alarm": false
+    }
+  ],
+  "environment": {
+    "os": "Windows",
+    "python": "3.13.0",
+    "playwright": "1.66.0",
+    "channel": "msedge",
+    "browser_version": "159.0.4402.55",
+    "planner": "disabled"
+  },
+  "repeat_check": [
+    {
+      "trial": 1,
+      "planner_calls": 0,
+      "repairs": 0,
+      "second_call": "deduplicated",
+      "additional_writes": 0
+    },
+    {
+      "trial": 2,
+      "planner_calls": 0,
+      "repairs": 1,
+      "second_call": "deduplicated",
+      "additional_writes": 0
+    },
+    {
+      "trial": 3,
+      "planner_calls": 0,
+      "repairs": 0,
+      "second_call": "deduplicated",
+      "additional_writes": 0
+    },
+    {
+      "trial": 4,
+      "planner_calls": 0,
+      "repairs": 0,
+      "second_call": "reconciled",
+      "additional_writes": 0
+    },
+    {
+      "trial": 5,
+      "planner_calls": 0,
+      "repairs": 0,
+      "second_call": "reconciled",
+      "additional_writes": 0
+    },
+    {
+      "trial": 6,
+      "planner_calls": 0,
+      "repairs": 0,
+      "second_call": "reconciled",
+      "additional_writes": 0
+    },
+    {
+      "trial": 7,
+      "planner_calls": 0,
+      "repairs": 0,
+      "second_call": "reconciled",
+      "additional_writes": 0
+    },
+    {
+      "trial": 8,
+      "planner_calls": 0,
+      "repairs": 0,
+      "second_call": "reconciled",
+      "additional_writes": 0
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PLAYWRIGHT_BROWSERS_PATH=/opt/browser
+WORKDIR /app
+COPY LICENSE NOTICE.md README.md pyproject.toml ./
+COPY flowguard ./flowguard
+COPY benchmarks ./benchmarks
+RUN pip install --no-cache-dir ".[mcp]" \
+    && python -m playwright install --with-deps chromium \
+    && useradd --create-home runner \
+    && mkdir /app/.flowguard \
+    && chown runner:runner /app/.flowguard \
+    && chmod -R a+rX /opt/browser
+USER runner
+CMD ["python", "-m", "benchmarks.run"]

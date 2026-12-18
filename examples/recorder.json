@@ -1,0 +1,75 @@
+{
+  "title": "Expense desk · synthetic travel reimbursement",
+  "steps": [
+    {
+      "type": "setViewport",
+      "width": 1280,
+      "height": 800,
+      "deviceScaleFactor": 1,
+      "isMobile": false,
+      "hasTouch": false,
+      "isLandscape": false
+    },
+    {
+      "type": "navigate",
+      "url": "https://expenses.example.test/",
+      "assertedEvents": [
+        {"type": "navigation", "url": "https://expenses.example.test/", "title": "Expense desk"}
+      ]
+    },
+    {
+      "type": "change",
+      "target": "main",
+      "selectors": [["aria/Employee ID"], ["#staff"], ["xpath///*[@id=\"staff\"]"]],
+      "value": "EMP-042"
+    },
+    {
+      "type": "click",
+      "target": "main",
+      "selectors": [["aria/Find employee[role=\"button\"]"], ["#lookup"]],
+      "offsetX": 96,
+      "offsetY": 15,
+      "assertedEvents": [
+        {"type": "navigation", "url": "https://expenses.example.test/expense?target=EMP-042"}
+      ]
+    },
+    {
+      "type": "change",
+      "target": "main",
+      "selectors": [["aria/Category"], ["select#category"]],
+      "value": "travel"
+    },
+    {
+      "type": "change",
+      "target": "main",
+      "selectors": [["aria/Amount"], ["#amount"]],
+      "value": "128.50"
+    },
+    {
+      "type": "change",
+      "target": "main",
+      "selectors": [["aria/Memo"], ["#memo"]],
+      "value": "Station shuttle"
+    },
+    {
+      "type": "change",
+      "target": "main",
+      "selectors": [["aria/Reference"], ["#reference"]],
+      "value": "DEMO-019"
+    },
+    {
+      "type": "click",
+      "target": "main",
+      "selectors": [["aria/Review"], ["#review"]],
+      "offsetX": 63,
+      "offsetY": 18
+    },
+    {
+      "type": "click",
+      "target": "main",
+      "selectors": [["aria/Approve expense"], ["#approve"], ["text/Approve expense"]],
+      "offsetX": 72,
+      "offsetY": 16
+    }
+  ]
+}

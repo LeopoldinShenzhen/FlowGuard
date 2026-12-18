@@ -4,7 +4,9 @@ WORKDIR /app
 COPY LICENSE NOTICE.md README.md pyproject.toml ./
 COPY flowguard ./flowguard
 COPY benchmarks ./benchmarks
-RUN pip install --no-cache-dir ".[mcp]" \
+# The Playwright driver needs libatomic even to bootstrap browser dependencies.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
+    && pip install --no-cache-dir ".[mcp]" \
     && python -m playwright install --with-deps chromium \
     && useradd --create-home runner \
     && mkdir /app/.flowguard \

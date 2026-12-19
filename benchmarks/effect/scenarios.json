@@ -1,0 +1,12 @@
+[
+  ["ok", false],
+  ["no_persist", false],
+  ["partial", false],
+  ["duplicate", false],
+  ["wrong_record", false],
+  ["stale", true],
+  ["collateral_unaudited", false],
+  ["optimistic", false],
+  ["session", false],
+  ["timeout", false]
+]

@@ -53,12 +53,17 @@ def _bind(steps: Steps, params: dict[str, str]) -> Steps:
     if not steps or steps[-1]["op"] != "submit":
         raise ValueError("Missing terminal submit")
     result, variables = [], set()
+    terminal = steps[-1].get("selector")
     for index, step in enumerate(steps):
         op = step["op"]
         if op not in {"goto", "click", "submit", "fill", "select"} or (
             op == "submit" and index < len(steps) - 1
         ):
             raise ValueError("Invalid action or multiple submissions")
+        if op == "click" and step.get("selector") == terminal:
+            raise ValueError("The submit selector cannot be used in the preparation phase")
+        if op in {"fill", "select", "goto"} and not isinstance(step.get("value"), str):
+            raise ValueError("Missing action value")
         if set(step) - {"op", "value", "selector", "label"}:
             raise ValueError("Unexpected step attributes")
         if op != "goto" and not step.get("selector"):
@@ -70,6 +75,9 @@ def _bind(steps: Steps, params: dict[str, str]) -> Steps:
                 raise ValueError("Only form values may contain variables")
         bound = dict(step)
         if op in {"fill", "select"}:
+            literal = _TEMPLATE_VAR_RE.sub("", step["value"])
+            if "{{" in literal or "}}" in literal:
+                raise ValueError("Malformed form value placeholder")
             variables.update(_TEMPLATE_VAR_RE.findall(step["value"]))
             bound["value"] = ParameterBinder.substitute(step["value"], params)
         result.append(bound)
@@ -104,14 +112,23 @@ def _index(rows: Rows) -> dict[str, dict]:
 
 def discrepancy(before: Rows, after: Rows, expected: dict[str, str]) -> str | None:
     """The entire supplied view must be unchanged except for one exact insert."""
-    old, new = _index(before), _index(after)
-    if any(new.get(k) != v for k, v in old.items()):
+    return _compare(_snapshot(before), after, expected)
+
+
+def _snapshot(rows: Rows) -> dict[str, str]:
+    """Persist row hashes so that a pending request does not retain a raw business table."""
+    return {digest(k): digest(row) for k, row in _index(rows).items()}
+
+
+def _compare(old: dict[str, str], after: Rows, expected: dict[str, str]) -> str | None:
+    new = {digest(k): row for k, row in _index(after).items()}
+    if any(k not in new or digest(new[k]) != v for k, v in old.items()):
         return "prior_row_changed"
     added = new.keys() - old.keys()
     if len(added) != 1:
         return "no_insert" if not added else "extra_inserts"
-    row_id = next(iter(added))
-    if new[row_id] != {**expected, "id": row_id}:
+    row = new[next(iter(added))]
+    if row != {**expected, "id": row["id"]}:
         return "field_mismatch"
     return None
 
@@ -148,9 +165,11 @@ class Engine:
         routes = workflow.routes()
         fingerprint = workflow.fingerprint(params)
         # An unapproved request must not reserve a fresh operation identifier.
-        if self.ledger.status(params["operation_id"]) is None:
-            if authorize is None or authorize(fingerprint) is not True:
-                raise PermissionError("An independent approval is required")
+        existing = self.ledger.status(params["operation_id"])
+        if (existing is None or existing["state"] == "ready") and (
+            authorize is None or authorize(fingerprint) is not True
+        ):
+            raise PermissionError("An independent approval is required")
         claim = self.ledger.claim(params["operation_id"], fingerprint, self.ttl)
         if claim.state == "verified":
             body = verify(self.key.public_key(), "receipt", claim.receipt)
@@ -168,8 +187,6 @@ class Engine:
         path = self.directory / "plans" / (workflow.source + ".json")
         try:
             if claim.state == "ready":
-                if authorize is None or authorize(fingerprint) is not True:
-                    raise PermissionError("An independent approval is required")
                 if path.exists():
                     prior = CompiledPlan.load(path)
                     proof = verify(self.key.public_key(), "plan", prior.seal)
@@ -203,14 +220,15 @@ class Engine:
                 plan = CompiledPlan(workflow.name, workflow.source, candidate, seal)
                 ParameterBinder.assert_no_secrets_leaked(plan.to_json(), params)
                 before = deepcopy(read_rows())
-                _index(before)
+                baseline = _snapshot(before)
+                before_digest = digest(before)
                 if any(row["operation_id"] == claim.operation_id for row in before):
                     raise Conflict("Operation already present without a matching receipt")
                 if driver.identity() != params["target"]:
                     raise PermissionError("Target identity mismatch")
-                if authorize(fingerprint) is not True:
+                if authorize is None or authorize(fingerprint) is not True:
                     raise PermissionError("Approval expired before dispatch")
-                self.ledger.arm(claim, before)
+                self.ledger.arm(claim, [{"rows_v1": baseline, "digest": before_digest}])
                 try:
                     driver.submit()
                 except Exception:
@@ -218,13 +236,22 @@ class Engine:
                     mode = "reconciled"
             else:
                 before = claim.before
+                if before is None:
+                    raise ValueError("Missing pre-write snapshot")
+                if len(before) == 1 and set(before[0]) == {"rows_v1", "digest"}:
+                    baseline = before[0]["rows_v1"]
+                    before_digest = before[0]["digest"]
+                else:
+                    # Recover operations created by releases that stored the original rows.
+                    baseline = _snapshot(before)
+                    before_digest = digest(before)
 
             for attempt in range(self.checks):
                 if attempt:
                     time.sleep(self.interval)
                 try:
-                    after = read_rows()
-                    reason = discrepancy(before, after, params)
+                    after = deepcopy(read_rows())
+                    reason = _compare(baseline, after, params)
                 except Exception:
                     reason = "readback_unavailable"
                 if reason not in {"no_insert", "readback_unavailable"}:
@@ -246,7 +273,7 @@ class Engine:
                     "workflow": workflow.name,
                     "source": workflow.source,
                     "request": fingerprint,
-                    "before": digest(before),
+                    "before": before_digest,
                     "after": digest(after),
                     "verified_at_ns": time.time_ns(),
                     "program": digest(plan.steps) if plan else None,

@@ -200,3 +200,57 @@ def test_cold_chat_route_sees_only_labels(monkeypatch, tmp_path):
     http.assert_called_once()
     request = http.call_args.args[0].data.decode()
     assert all(v not in request for v in [*REQUEST.values(), "#alternate"])
+
+
+def test_pending_restart_checks_hashed_baseline(tmp_path):
+    engine = Engine(tmp_path, checks=1)
+    desk = Desk()
+    desk.drop = True
+    old = dict(REQUEST, id="prior", memo="private contents", operation_id="prior-op")
+    desk.rows.append(old)
+    result = engine.run(expense_spec(), REQUEST, desk, desk.read, authorize=lambda _: True)
+    assert result["status"] == "pending"
+    for file in tmp_path.glob("operations.sqlite3*"):
+        assert b"private contents" not in file.read_bytes()
+    desk.rows.append(dict(REQUEST, id="new"))
+    old["memo"] = "changed"
+    recovered = Engine(tmp_path).run(expense_spec(), REQUEST, desk, desk.read)
+    assert recovered["reason"] == "prior_row_changed"
+    old["memo"] = "private contents"
+    assert Engine(tmp_path).run(expense_spec(), REQUEST, desk, desk.read)["status"] == "verified"
+    assert desk.submits == 1
+
+
+def test_upgrade_recovers_old_plain_row_snapshots(tmp_path):
+    engine = Engine(tmp_path)
+    spec = expense_spec()
+    desk = Desk()
+    old = dict(REQUEST, id="old", operation_id="old")
+    claim = engine.ledger.claim(REQUEST["operation_id"], spec.fingerprint(REQUEST))
+    engine.ledger.arm(claim, [old])
+    engine.ledger.release(claim)
+    desk.rows = [dict(REQUEST, id="new"), old]
+    assert Engine(tmp_path).run(spec, REQUEST, desk, desk.read)["status"] == "verified"
+    assert desk.submits == 0
+
+
+def test_reject_early_commit_and_malformed_binding(tmp_path):
+    for i in range(2):
+        spec = expense_spec()
+        if i == 0:
+            spec.steps.insert(1, dict(spec.steps[-1], op="click"))
+        else:
+            spec.steps[1]["value"] += "{{invalid field}}"
+        desk = Desk()
+        with pytest.raises(ValueError):
+            Engine(tmp_path / str(i)).run(spec, REQUEST, desk, desk.read, authorize=lambda _: True)
+        assert not hasattr(desk, "steps")
+
+
+def test_approval_rechecked_at_write_boundary(tmp_path):
+    desk = Desk()
+    permit = Mock(side_effect=[True, False])
+    with pytest.raises(PermissionError, match="expired"):
+        Engine(tmp_path).run(expense_spec(), REQUEST, desk, desk.read, authorize=permit)
+    assert desk.submits == 0
+    assert Engine(tmp_path).ledger.status(REQUEST["operation_id"])["state"] == "ready"

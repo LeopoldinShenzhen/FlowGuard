@@ -66,6 +66,24 @@ def main(argv=None) -> int:
                 publish(key, args.key.with_suffix(".pub"))
                 result = issue_approval(key, fingerprint, args.ttl)
             else:
+                if args.receipt and args.receipt.parent.resolve() == args.state.resolve():
+                    args.state.mkdir(parents=True, exist_ok=True, mode=0o700)
+                if args.receipt and (
+                    args.receipt.exists()
+                    or args.receipt.is_symlink()
+                    or not args.receipt.parent.is_dir()
+                    or args.receipt.resolve()
+                    in {
+                        (args.state / name).resolve()
+                        for name in (
+                            "operations.sqlite3",
+                            "expenses.sqlite3",
+                            "receipt.key",
+                            "receipt.pub",
+                        )
+                    }
+                ):
+                    raise ValueError("Choose a new receipt path under an existing directory")
                 engine = Engine(args.state)
                 with demo_session(args.state, drift=args.drift, fault=args.fault) as (
                     browser,
@@ -81,6 +99,7 @@ def main(argv=None) -> int:
         RuntimeError,
         PermissionError,
         KeyError,
+        TypeError,
         ValueError,
         OSError,
     ) as error:

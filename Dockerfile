@@ -9,8 +9,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 \
     && pip install --no-cache-dir ".[mcp]" \
     && python -m playwright install --with-deps chromium \
     && useradd --create-home runner \
-    && mkdir /app/.flowguard \
-    && chown runner:runner /app/.flowguard \
+    && mkdir /reports /app/.flowguard \
+    && chown runner:runner /reports /app/.flowguard \
     && chmod -R a+rX /opt/browser
 USER runner
-CMD ["python", "-m", "benchmarks.run"]
+CMD ["python", "-m", "benchmarks.run", "--out", "/reports/expense"]

@@ -165,6 +165,7 @@ class Browser:
                 url = urljoin(self.base_url, step["value"])
                 self._check_origin(url)
                 self.page.goto(url, wait_until="domcontentloaded", timeout=self.timeout)
+                self._check_origin(self.page.url)
                 continue
             self._check_origin(self.page.url)
             control = self._locate(step)
@@ -198,6 +199,11 @@ class Browser:
             status = success.or_(self.page.locator(self.failure_selector))
         if status.is_visible():
             raise RuntimeError("Stale submit status on page")
+        # A disabled button can spend the timeout waiting for a different record.
+        # Recheck the rendered target after Playwright has verified actionability.
+        button.click(timeout=self.timeout, trial=True)
+        if self.identity() != identity:
+            raise RuntimeError("Target identity changed while waiting to submit")
         button.click(timeout=self.timeout)
         status.wait_for(state="visible", timeout=self.timeout)
         if not success.is_visible():

@@ -6,6 +6,14 @@
 !flowguard/
 !flowguard/*.py
 !benchmarks/
-!benchmarks/**
+!benchmarks/*.py
+!benchmarks/*/
+!benchmarks/**/*.py
+!benchmarks/**/*.csv
+!benchmarks/**/inputs.json
+!benchmarks/lost_response/tasks.json
+!benchmarks/effect/scenarios.json
 **/__pycache__/
+**/.cache/
+**/results/
 **/*.key

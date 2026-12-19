@@ -43,11 +43,19 @@ def keypair(private_path: Path) -> Ed25519PrivateKey:
 
 def publish(key: Ed25519PrivateKey, path: Path) -> None:
     public = key.public_key().public_bytes_raw().hex()
-    if path.exists():
-        if path.read_text().strip() != public:
-            raise ValueError("Pinned public key differs from private key")
-        return
-    path.write_text(public + "\n", encoding="ascii")
+    if not path.exists():
+        fd, temp = tempfile.mkstemp(dir=path.parent)
+        try:
+            with os.fdopen(fd, "w", encoding="ascii") as out:
+                out.write(public + "\n")
+            try:
+                os.link(temp, path)
+            except FileExistsError:
+                pass
+        finally:
+            os.unlink(temp)
+    if path.read_text(encoding="ascii").strip() != public:
+        raise ValueError("Pinned public key differs from private key")
 
 
 def public_key(path: Path) -> Ed25519PublicKey:
@@ -63,7 +71,10 @@ def sign(key: Ed25519PrivateKey, purpose: str, body: dict) -> dict:
 
 def verify(key: Ed25519PublicKey, purpose: str, envelope: dict) -> dict:
     if (
-        set(envelope) != {"body", "schema", "signature"}
+        not isinstance(envelope, dict)
+        or set(envelope) != {"body", "schema", "signature"}
+        or not isinstance(envelope["body"], dict)
+        or not isinstance(envelope["signature"], str)
         or envelope["schema"] != f"flowguard.{purpose}/v1"
     ):
         raise ValueError("Unexpected signed message format")

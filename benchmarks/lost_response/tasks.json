@@ -1,0 +1,362 @@
+[
+  {
+    "seed": 1,
+    "app": "gitea",
+    "kind": "issue",
+    "ref": "REF-R3-E2-1",
+    "topic": "Rotate staging deploy key",
+    "fields": {
+      "title": "Rotate staging deploy key REF-R3-E2-1",
+      "body": "Queue item REF-R3-E2-1."
+    },
+    "delay_s": 45
+  },
+  {
+    "seed": 2,
+    "app": "mealie",
+    "kind": "recipe",
+    "ref": "REF-R3-E2-2",
+    "topic": "Lemon Herb Salmon",
+    "fields": {
+      "title": "Lemon Herb Salmon REF-R3-E2-2"
+    },
+    "delay_s": 0
+  },
+  {
+    "seed": 3,
+    "app": "vikunja",
+    "kind": "project",
+    "ref": "REF-R3-E2-3",
+    "topic": "Vendor Invoice Audit",
+    "fields": {
+      "title": "Vendor Invoice Audit REF-R3-E2-3"
+    },
+    "delay_s": 0
+  },
+  {
+    "seed": 4,
+    "app": "memos",
+    "kind": "memo",
+    "ref": "REF-R3-E2-4",
+    "topic": "Confirmed refund batch posted",
+    "fields": {
+      "content": "Confirmed refund batch posted REF-R3-E2-4 #queue"
+    },
+    "delay_s": 45
+  },
+  {
+    "seed": 5,
+    "app": "gitea",
+    "kind": "issue",
+    "ref": "REF-R3-E2-5",
+    "topic": "Fix flaky login test",
+    "fields": {
+      "title": "Fix flaky login test REF-R3-E2-5",
+      "body": "Queue item REF-R3-E2-5."
+    },
+    "delay_s": 45
+  },
+  {
+    "seed": 6,
+    "app": "mealie",
+    "kind": "recipe",
+    "ref": "REF-R3-E2-6",
+    "topic": "Roasted Beet Salad",
+    "fields": {
+      "title": "Roasted Beet Salad REF-R3-E2-6"
+    },
+    "delay_s": 45
+  },
+  {
+    "seed": 7,
+    "app": "vikunja",
+    "kind": "project",
+    "ref": "REF-R3-E2-7",
+    "topic": "Q1 Payroll Close",
+    "fields": {
+      "title": "Q1 Payroll Close REF-R3-E2-7"
+    },
+    "delay_s": 3
+  },
+  {
+    "seed": 8,
+    "app": "memos",
+    "kind": "memo",
+    "ref": "REF-R3-E2-8",
+    "topic": "Logged courier pickup window",
+    "fields": {
+      "content": "Logged courier pickup window REF-R3-E2-8 #queue"
+    },
+    "delay_s": 3
+  },
+  {
+    "seed": 9,
+    "app": "gitea",
+    "kind": "issue",
+    "ref": "REF-R3-E2-9",
+    "topic": "Update TLS cert chain",
+    "fields": {
+      "title": "Update TLS cert chain REF-R3-E2-9",
+      "body": "Queue item REF-R3-E2-9."
+    },
+    "delay_s": 0
+  },
+  {
+    "seed": 10,
+    "app": "mealie",
+    "kind": "recipe",
+    "ref": "REF-R3-E2-10",
+    "topic": "Wild Rice Pilaf",
+    "fields": {
+      "title": "Wild Rice Pilaf REF-R3-E2-10"
+    },
+    "delay_s": 3
+  },
+  {
+    "seed": 11,
+    "app": "vikunja",
+    "kind": "project",
+    "ref": "REF-R3-E2-11",
+    "topic": "Warehouse Recount",
+    "fields": {
+      "title": "Warehouse Recount REF-R3-E2-11"
+    },
+    "delay_s": 45
+  },
+  {
+    "seed": 12,
+    "app": "memos",
+    "kind": "memo",
+    "ref": "REF-R3-E2-12",
+    "topic": "Recorded vendor callback",
+    "fields": {
+      "content": "Recorded vendor callback REF-R3-E2-12 #queue"
+    },
+    "delay_s": 10
+  },
+  {
+    "seed": 13,
+    "app": "gitea",
+    "kind": "issue",
+    "ref": "REF-R3-E2-13",
+    "topic": "Pin base image digest",
+    "fields": {
+      "title": "Pin base image digest REF-R3-E2-13",
+      "body": "Queue item REF-R3-E2-13."
+    },
+    "delay_s": 0
+  },
+  {
+    "seed": 14,
+    "app": "mealie",
+    "kind": "recipe",
+    "ref": "REF-R3-E2-14",
+    "topic": "Smoky Chickpea Stew",
+    "fields": {
+      "title": "Smoky Chickpea Stew REF-R3-E2-14"
+    },
+    "delay_s": 0
+  },
+  {
+    "seed": 15,
+    "app": "vikunja",
+    "kind": "project",
+    "ref": "REF-R3-E2-15",
+    "topic": "Claims Backlog",
+    "fields": {
+      "title": "Claims Backlog REF-R3-E2-15"
+    },
+    "delay_s": 10
+  },
+  {
+    "seed": 16,
+    "app": "memos",
+    "kind": "memo",
+    "ref": "REF-R3-E2-16",
+    "topic": "Noted pallet count variance",
+    "fields": {
+      "content": "Noted pallet count variance REF-R3-E2-16 #queue"
+    },
+    "delay_s": 0
+  },
+  {
+    "seed": 17,
+    "app": "gitea",
+    "kind": "issue",
+    "ref": "REF-R3-E2-17",
+    "topic": "Audit webhook retries",
+    "fields": {
+      "title": "Audit webhook retries REF-R3-E2-17",
+      "body": "Queue item REF-R3-E2-17."
+    },
+    "delay_s": 3
+  },
+  {
+    "seed": 18,
+    "app": "mealie",
+    "kind": "recipe",
+    "ref": "REF-R3-E2-18",
+    "topic": "Ginger Carrot Soup",
+    "fields": {
+      "title": "Ginger Carrot Soup REF-R3-E2-18"
+    },
+    "delay_s": 10
+  },
+  {
+    "seed": 19,
+    "app": "vikunja",
+    "kind": "project",
+    "ref": "REF-R3-E2-19",
+    "topic": "Supplier Onboarding",
+    "fields": {
+      "title": "Supplier Onboarding REF-R3-E2-19"
+    },
+    "delay_s": 0
+  },
+  {
+    "seed": 20,
+    "app": "memos",
+    "kind": "memo",
+    "ref": "REF-R3-E2-20",
+    "topic": "Filed shift handover",
+    "fields": {
+      "content": "Filed shift handover REF-R3-E2-20 #queue"
+    },
+    "delay_s": 3
+  },
+  {
+    "seed": 21,
+    "app": "gitea",
+    "kind": "issue",
+    "ref": "REF-R3-E2-21",
+    "topic": "Trim CI cache size",
+    "fields": {
+      "title": "Trim CI cache size REF-R3-E2-21",
+      "body": "Queue item REF-R3-E2-21."
+    },
+    "delay_s": 10
+  },
+  {
+    "seed": 22,
+    "app": "mealie",
+    "kind": "recipe",
+    "ref": "REF-R3-E2-22",
+    "topic": "Charred Corn Chowder",
+    "fields": {
+      "title": "Charred Corn Chowder REF-R3-E2-22"
+    },
+    "delay_s": 10
+  },
+  {
+    "seed": 23,
+    "app": "vikunja",
+    "kind": "project",
+    "ref": "REF-R3-E2-23",
+    "topic": "Fleet Maintenance",
+    "fields": {
+      "title": "Fleet Maintenance REF-R3-E2-23"
+    },
+    "delay_s": 45
+  },
+  {
+    "seed": 24,
+    "app": "memos",
+    "kind": "memo",
+    "ref": "REF-R3-E2-24",
+    "topic": "Captured meter reading",
+    "fields": {
+      "content": "Captured meter reading REF-R3-E2-24 #queue"
+    },
+    "delay_s": 0
+  },
+  {
+    "seed": 25,
+    "app": "gitea",
+    "kind": "issue",
+    "ref": "REF-R3-E2-25",
+    "topic": "Document backup restore",
+    "fields": {
+      "title": "Document backup restore REF-R3-E2-25",
+      "body": "Queue item REF-R3-E2-25."
+    },
+    "delay_s": 3
+  },
+  {
+    "seed": 26,
+    "app": "mealie",
+    "kind": "recipe",
+    "ref": "REF-R3-E2-26",
+    "topic": "Garlic Butter Shrimp",
+    "fields": {
+      "title": "Garlic Butter Shrimp REF-R3-E2-26"
+    },
+    "delay_s": 45
+  },
+  {
+    "seed": 27,
+    "app": "vikunja",
+    "kind": "project",
+    "ref": "REF-R3-E2-27",
+    "topic": "Tax Filing Prep",
+    "fields": {
+      "title": "Tax Filing Prep REF-R3-E2-27"
+    },
+    "delay_s": 10
+  },
+  {
+    "seed": 28,
+    "app": "memos",
+    "kind": "memo",
+    "ref": "REF-R3-E2-28",
+    "topic": "Tracked overdue invoice follow-up",
+    "fields": {
+      "content": "Tracked overdue invoice follow-up REF-R3-E2-28 #queue"
+    },
+    "delay_s": 45
+  },
+  {
+    "seed": 29,
+    "app": "gitea",
+    "kind": "issue",
+    "ref": "REF-R3-E2-29",
+    "topic": "Raise worker log level",
+    "fields": {
+      "title": "Raise worker log level REF-R3-E2-29",
+      "body": "Queue item REF-R3-E2-29."
+    },
+    "delay_s": 10
+  },
+  {
+    "seed": 30,
+    "app": "mealie",
+    "kind": "recipe",
+    "ref": "REF-R3-E2-30",
+    "topic": "Spinach Mushroom Risotto",
+    "fields": {
+      "title": "Spinach Mushroom Risotto REF-R3-E2-30"
+    },
+    "delay_s": 3
+  },
+  {
+    "seed": 31,
+    "app": "vikunja",
+    "kind": "project",
+    "ref": "REF-R3-E2-31",
+    "topic": "Lease Renewals",
+    "fields": {
+      "title": "Lease Renewals REF-R3-E2-31"
+    },
+    "delay_s": 3
+  },
+  {
+    "seed": 32,
+    "app": "memos",
+    "kind": "memo",
+    "ref": "REF-R3-E2-32",
+    "topic": "Logged badge access review",
+    "fields": {
+      "content": "Logged badge access review REF-R3-E2-32 #queue"
+    },
+    "delay_s": 10
+  }
+]

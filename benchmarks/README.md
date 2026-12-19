@@ -1,33 +1,33 @@
-# 评测与复现
+# 本地评测
 
-| 想看什么 | 直接查看 | 从仓库根目录运行 |
+在仓库根目录运行。请为每次评测指定仓库外的新目录。命令行会拒绝覆盖旧报告，也会拒绝写入当前工作树。浏览器演示只使用合成数据。GitHub 工作流仅检查静态规则、打包和镜像构建。
+
+| 任务 | 输入 | 评测方法 |
 | --- | --- | --- |
-| 已发表实验的逐条数值与口径 | [364 行公开数据](reference/README.md) | `python benchmarks/reference/report.py` |
-| 本地浏览器实际运行的每次写入和判定 | [8 项结果](sample/report.json) | `python -m benchmarks.run` |
-| 本地正常提交的 Ed25519 凭证 | [凭证](sample/receipt.json) · [公钥](sample/receipt.pub) | `python -m flowguard verify benchmarks/sample/receipt.json --public-key benchmarks/sample/receipt.pub` |
+| [留言工作流](openemr/README.md) | [任务清单](openemr/tasks.csv) | 比较冷选路与已验证计划回放，通过独立数据库和已保存行 OCR 判定 |
+| [响应丢失与迟到提交](lost_response/README.md) | [配对任务](lost_response/tasks.json) | 按原任务的延迟分配注入 HTTP 故障，独立统计最终重复记录和客户端确认 |
+| [持久化故障](effect/README.md) | [场景定义](effect/scenarios.json) | 复用固定版本的写入服务和独立数据库裁判，比较页面信号、REST 及双表读取 |
+| [差旅报销](run.py) | [表单与合成故障](../flowguard/demo.py) | 逐步验证浏览器执行、局部修复、重复调用和凭证签名 |
 
-## 本地工作负载
+## 快速运行
 
-[运行器](run.py) 启动临时 HTTP 应用和独立浏览器，录入虚构员工的差旅报销，再从新的 SQLite 连接读取整张报销表。每轮按 [audit.py](audit.py) 的调度顺序跑 8 次。第二次使用相同业务编号调用，断言所有行保持不变。正常写入还要求重复调用返回相同凭证。裁判按原始行顺序检查新增行和原表前缀，执行器按主键集合比较。
-
-| 场景 | 注入行为 | 样例运行结果 |
-| --- | --- | --- |
-| clean | 无 | 新增一行，签发凭证并缓存 |
-| drift | 金额输入框 ID 变化 | 修复 1 个定位器，验证后保存 |
-| lost | 数据提交后断开 HTTP 连接 | 回读确认，重复请求返回同一凭证 |
-| wrong_target、wrong_amount | 服务端悄悄修改员工或金额 | 2 次字段不一致 |
-| duplicate、extra | 重复写入或额外写入另一笔业务 | 2 次存在多余记录 |
-| missing | 页面显示成功，实际未写入 | 限次回读后仍无新增记录 |
-
-本次使用 Windows、Python 3.13、Playwright 1.66 和无头 Edge。每个场景仅执行一轮，5 个错误结果全部检出。8 个重复请求额外写入 0 条。耗时从调用执行器开始，到收到结果为止，排除启动浏览器和二次调用。此样例禁用规划器，不能用它估算模型节省的时间或费用。
-
-## 自行运行
-
-先按[安装说明](../README.md)准备浏览器。在仓库根目录执行下列命令可重复三轮。默认一轮，报告目录默认为 `.flowguard/benchmark`。指定输出目录时，请选择空目录，以免覆盖此前生成的同名报告。
+安装步骤见[仓库首页](../README.md)。示例中的 `../local-results` 与项目目录同级。
 
 ```sh
-python -m benchmarks.run --rounds 3 --out .flowguard/three-rounds
-python -m flowguard verify .flowguard/three-rounds/receipt.json --public-key .flowguard/three-rounds/receipt.pub
+python -m benchmarks.run --out ../local-results/expense
+python -m flowguard verify ../local-results/expense/receipt.json --public-key ../local-results/expense/receipt.pub
+python -m benchmarks.lost_response --out ../local-results/lost
+python -m benchmarks.lost_response.check ../local-results/lost/report.json
 ```
 
-`report.json` 的 `totals.missed` 是错误写入被当作成功的次数，`false_alarms` 是正确写入被判失败的次数。注入未生效、重复调用改写数据、凭证不匹配或判定出错均会导致命令失败。临时签名私钥和业务数据库在测试结束后清理。随附公钥便于检验文件是否匹配，真实审计须通过独立可信渠道固定公钥。
+留言和持久化故障测试需要固定版本的外部评测组件。请按各目录说明使用隔离环境，首次下载会校验来源文件的 SHA-256。可传入本机已校验的源码目录离线运行。不要使用真实患者或公司的业务数据。
+
+## 报销测试的判定规则
+
+每轮从正常提交开始，随后改变控件 ID、断开提交响应、修改员工、修改金额、重复写入、增加无关记录、模拟未落库。可传入 `--rounds 3` 重复运行。每次重复请求均沿用原始业务编号。
+
+执行器对照主键和行摘要，独立裁判按插入顺序检查原表前缀与新增行。计时从调用执行器开始，到返回结果结束，排除浏览器启动与第二次请求。此场景默认禁用模型，仅验证执行和恢复逻辑。
+
+- `report.json` 记录每次调用的判定、修复和重复请求信息。`missed` 是错误被报告为成功的次数，`false_alarms` 是正确结果被拒绝的次数。
+- `receipt.json` 与 `receipt.pub` 用于复核首笔正常请求的签名。测试使用临时私钥。正式审计需通过可信渠道固定公钥。
+- 当注入与预期不符、重复调用改写记录、签名无效或裁判发现误判时，运行器以非零状态退出。

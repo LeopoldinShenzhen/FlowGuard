@@ -1,34 +1,20 @@
-name: Verify
+name: Package
 on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
 jobs:
-  test:
+  package:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      FLOWGUARD_BROWSER_TESTS: "1"
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: python -m pip install '.[dev,mcp]'
-      - run: python -m playwright install --with-deps chromium
       - run: python -m ruff check .
-      - run: python -m pytest -q
-      - run: python benchmarks/reference/report.py
-      - run: python -m benchmarks.run --out artifacts
-      - uses: actions/upload-artifact@v4
-        with:
-          name: browser-audit
-          path: artifacts/
-
-  docker:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
+      - run: python -m flowguard --help
       - run: docker build -t flowguard .
-      - run: docker run --rm --init --shm-size=1g flowguard

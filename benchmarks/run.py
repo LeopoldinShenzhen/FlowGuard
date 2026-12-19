@@ -16,6 +16,7 @@ from flowguard.demo import demo_session
 from flowguard.signing import public_key, verify
 
 from .audit import Report, Run, exit_code, render, schedule
+from .output import output_dir
 
 FAULTS = ["drift", "lost", "wrong_target", "wrong_amount", "duplicate", "extra", "missing"]
 
@@ -23,7 +24,7 @@ FAULTS = ["drift", "lost", "wrong_target", "wrong_amount", "duplicate", "extra",
 def run(rounds: int, destination: Path) -> int:
     if rounds < 1:
         raise ValueError("Expected a positive round count")
-    destination.mkdir(parents=True, exist_ok=True)
+    destination = output_dir(destination)
     report = Report(
         ["python", "-m", "benchmarks.run", "--rounds", str(rounds)],
         "loopback expense desk",
@@ -76,8 +77,9 @@ def run(rounds: int, destination: Path) -> int:
                         (directory / "receipt.pub").read_bytes()
                     )
                 replay = engine.run(spec, params, browser, read, authorize=lambda _: True)
+                repeated = read()
                 if (
-                    read() != after
+                    repeated != after
                     or replay["status"] != result["status"]
                     or (ok and replay["receipt"] != result["receipt"])
                 ):
@@ -109,7 +111,7 @@ def run(rounds: int, destination: Path) -> int:
                         "planner_calls": result["planner_calls"],
                         "repairs": result["repairs"],
                         "second_call": replay["mode"],
-                        "additional_writes": 0,
+                        "additional_writes": len(repeated) - len(after),
                     }
                 )
     payload = report.to_dict()
@@ -130,6 +132,8 @@ def run(rounds: int, destination: Path) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rounds", type=int, default=1)
-    parser.add_argument("--out", type=Path, default=Path(".flowguard/benchmark"))
+    parser.add_argument(
+        "--out", type=Path, required=True, help="New directory outside the checkout"
+    )
     args = parser.parse_args()
     raise SystemExit(run(args.rounds, args.out))

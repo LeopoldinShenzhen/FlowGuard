@@ -59,9 +59,13 @@ def test_external_ocr_replaces_claim_and_keeps_failures_in_latency(tmp_path):
     def percentile(values, p):
         return statistics.quantiles(values, n=100, method="inclusive")[int(p) - 1]
 
-    values = assess(rows, tmp_path, expected, percentile, judge)
+    values = assess(rows, tmp_path, expected, percentile, judge, external=True)
     assert values["compiled"]["saved_row_ocr"] == 19
-    assert values["compiled"]["database_confirmed"] == 20
+    assert values["compiled"]["executor_reported_verified"] == 20
+    assert "database_confirmed" not in values["compiled"]
+    local = assess(rows, tmp_path, expected, percentile)
+    assert local["compiled"]["database_confirmed"] == 20
+    assert "executor_reported_verified" not in local["compiled"]
     assert values["compiled"]["p50_s"] == 10.5
     assert values["agent"]["planner_calls"] == 10
 

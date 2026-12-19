@@ -45,6 +45,8 @@ python -m benchmarks.openemr.run --rescore ../local-results/messages --out ../lo
 
 外部隔离的 OpenEMR 执行器也可以提供同一格式的任务材料。每个 `rows.jsonl` 对象需包含 `arm`、`index`、`wall_s` 和 `planner_calls`。截图按 `compiled_000.png` 或 `agent_000.png` 格式命名，放在同一目录。必须提供完整回放组，可附完整对照组，重复或缺失任务会被拒绝。截图判分独立于执行器自报状态。耗时和调用量仍来自执行器的记录。
 
+本地执行时，`database_confirmed` 统计实际回读成功数。单独复核截图时，`executor_reported_verified` 仅汇总原执行器提供的 `verified`，浏览器通道留空。复核进程只独立判定截图，结果记入 `saved_row_ocr`。
+
 原判定器要求最终截图中 `Content` 表头下的留言与右侧 `New` 状态对齐，忽略空白和大小写后连续匹配至少 16 个字符。原图没有通过时尝试二倍放大。仅在编辑区出现留言不足以通过。
 
 **可比范围**　原研究的 OpenEMR 流程包含登录、查找患者及 18 步像素操作，对照组依据截图逐步推理。本地实验复用任务文本、分组、判分函数和分位数算法，页面、定位方式、模型决策粒度及回读通道均有差异。仅在同一次本地实验的两组间比较耗时。

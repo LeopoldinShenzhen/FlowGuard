@@ -80,7 +80,7 @@ def measure(out, notes, planner):
     return rows
 
 
-def assess(rows, root, notes, percentile, judge=None):
+def assess(rows, root, notes, percentile, judge=None, *, external=False):
     """Check completeness before aggregating. The two scores are kept separate."""
     keys = [(r["arm"], r["index"]) for r in rows]
     expected = [
@@ -119,7 +119,8 @@ def assess(rows, root, notes, percentile, judge=None):
         if judge:
             stats["saved_row_ocr"] = sum(r["ocr_success"] for r in sample)
         if all(type(row.get("verified")) is bool for row in sample):
-            stats["database_confirmed"] = sum(r["verified"] for r in sample)
+            label = "executor_reported_verified" if external else "database_confirmed"
+            stats[label] = sum(r["verified"] for r in sample)
         summary[arm] = stats
     if "agent" in summary and summary["agent"]["p50_s"] > 0:
         summary["reduction_pct"] = 100 * (
@@ -157,13 +158,13 @@ def main():
         root = out
         rows = measure(out, notes, planner)
         kind = "synthetic-message-desk"
-    summary = assess(rows, root, notes, percentile, judge)
+    summary = assess(rows, root, notes, percentile, judge, external=args.rescore is not None)
     report = {
         "workload": kind,
         "source": COMMIT,
         "python": platform.python_version(),
         "os": platform.system(),
-        "browser_channel": os.getenv("FLOWGUARD_CHANNEL", "chromium"),
+        "browser_channel": None if args.rescore else os.getenv("FLOWGUARD_CHANNEL", "chromium"),
         "planner": args.planner,
         "summary": summary,
         "rows": rows,
